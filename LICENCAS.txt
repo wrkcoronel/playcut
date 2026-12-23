@@ -1,0 +1,9 @@
+O Editor de Vídeo usa estes programas de código aberto:
+
+FFmpeg (versão com x264) - GPL v3 ou posterior - https://ffmpeg.org
+  Executado como programa separado. Código-fonte: https://ffmpeg.org/download.html
+Qt e PySide6 - LGPL v3 - https://www.qt.io
+  Usados como bibliotecas separadas, que podem ser substituídas.
+  Código-fonte: https://download.qt.io
+imageio-ffmpeg - BSD de 2 cláusulas - https://github.com/imageio/imageio-ffmpeg
+Python - licença PSF - https://www.python.org
