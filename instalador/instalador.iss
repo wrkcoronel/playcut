@@ -1,12 +1,12 @@
-﻿#define Nome "Editor de Vídeo"
-#define Programa "EditorDeVideo.exe"
+﻿#define Nome "Playcut"
+#define Programa "Playcut.exe"
 
 [Setup]
 AppId={{3C0E9A54-7D1B-4F0E-8E52-B6A1D94F7C23}
 AppName={#Nome}
 AppVersion={#Versao}
 AppPublisher=wrkcoronel
-DefaultDirName={autopf}\Editor de Video
+DefaultDirName={autopf}\Playcut
 DisableProgramGroupPage=yes
 DisableDirPage=auto
 PrivilegesRequired=lowest
@@ -16,7 +16,7 @@ UninstallDisplayIcon={app}\{#Programa}
 UninstallDisplayName={#Nome}
 SetupIconFile=..\icones\programa.ico
 OutputDir=..\dist
-OutputBaseFilename=Editor-de-Video-Setup
+OutputBaseFilename=Playcut-Setup
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
@@ -31,7 +31,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Type: filesandordirs; Name: "{app}\_internal"
 
 [Files]
-Source: "..\dist\EditorDeVideo\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dist\Playcut\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\{#Nome}"; Filename: "{app}\{#Programa}"

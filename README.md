@@ -1,10 +1,10 @@
-# Editor de Vídeo
+# Playcut
 
-Corta vídeos, junta vários em um só e ajusta o som. Exporta em MP4.
+Editor de vídeo simples para Windows. Corta vídeos, junta vários em um só e ajusta o som. Exporta em MP4.
 
 ## Como usar
 
-Abra o **Editor de Vídeo** pelo Menu Iniciar e arraste os vídeos para a janela.
+Abra o **Playcut** pelo Menu Iniciar e arraste os vídeos para a janela.
 
 - **Cortar:** leve a linha vermelha até o começo da parte ruim e clique em **Dividir aqui**. Repita no fim dela, clique na parte ruim e em **Apagar trecho**.
 - **Juntar:** adicione os vídeos e use **Mover** para mudar a ordem.
@@ -22,7 +22,7 @@ O vídeo original nunca é alterado. O exportado usa o tamanho do primeiro trech
 
 ## Instalar
 
-Rode o `Editor-de-Video-Setup.exe`. Não precisa de administrador nem de Python.
+Rode o `Playcut-Setup.exe`. Não precisa de administrador nem de Python.
 
 ## Mexer no código
 

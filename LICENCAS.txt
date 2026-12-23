@@ -1,4 +1,4 @@
-O Editor de Vídeo usa estes programas de código aberto:
+O Playcut usa estes programas de código aberto:
 
 FFmpeg (versão com x264) - GPL v3 ou posterior - https://ffmpeg.org
   Executado como programa separado. Código-fonte: https://ffmpeg.org/download.html

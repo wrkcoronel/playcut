@@ -41,7 +41,7 @@ SCROLL_BAR_HEIGHT = 14
 class EditorWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("Editor de Vídeo")
+        self.setWindowTitle("Playcut")
         self.resize(1240, 820)
         self.setMinimumSize(900, 640)
         QApplication.setFont(create_font())

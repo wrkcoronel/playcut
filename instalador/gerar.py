@@ -16,8 +16,8 @@ VERSION_REPORT = """VSVersionInfo(
   ffi=FixedFileInfo(filevers={numbers}, prodvers={numbers}),
   kids=[
     StringFileInfo([StringTable("041604B0", [
-      StringStruct("ProductName", "Editor de Vídeo"),
-      StringStruct("FileDescription", "Editor de Vídeo"),
+      StringStruct("ProductName", "Playcut"),
+      StringStruct("FileDescription", "Playcut, editor de vídeo"),
       StringStruct("FileVersion", "{version}"),
       StringStruct("ProductVersion", "{version}"),
     ])]),
@@ -46,7 +46,7 @@ def main() -> None:
     spec = "instalador/programa.spec"
     run(sys.executable, "-m", "PyInstaller", "--noconfirm", "--log-level", "WARN", spec)
     run(INNO, "/Qp", f"/DVersao={VERSION}", "instalador/instalador.iss")
-    print(f"Pronto: {PROJECT / 'dist' / 'Editor-de-Video-Setup.exe'}")
+    print(f"Pronto: {PROJECT / 'dist' / 'Playcut-Setup.exe'}")
 
 
 if __name__ == "__main__":

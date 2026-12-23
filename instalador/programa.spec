@@ -39,9 +39,9 @@ program = EXE(
     PYZ(analysis.pure),
     analysis.scripts,
     exclude_binaries=True,
-    name="EditorDeVideo",
+    name="Playcut",
     console=False,
     icon=str(PROJECT / "icones" / "programa.ico"),
     version=str(PROJECT / "build" / "versao.txt"),
 )
-COLLECT(program, analysis.binaries, analysis.datas, name="EditorDeVideo")
+COLLECT(program, analysis.binaries, analysis.datas, name="Playcut")
