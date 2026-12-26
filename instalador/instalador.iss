@@ -33,9 +33,20 @@ Type: filesandordirs; Name: "{app}\_internal"
 [Files]
 Source: "..\dist\Playcut\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
+[Registry]
+Root: HKCU; Subkey: "Software\wrkcoronel\Playcut"; Flags: dontcreatekey uninsdeletekey
+
 [Icons]
 Name: "{autoprograms}\{#Nome}"; Filename: "{app}\{#Programa}"
 Name: "{autodesktop}\{#Nome}"; Filename: "{app}\{#Programa}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#Programa}"; Description: "{cm:LaunchProgram,{#Nome}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#Programa}"; Flags: nowait; Check: DeveAbrir
+
+[Code]
+{ O Playcut passa /ABRIR=1 quando se atualiza sozinho, para voltar aberto. }
+function DeveAbrir: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:ABRIR|0}') = '1');
+end;

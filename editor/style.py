@@ -1,51 +1,63 @@
 from PySide6.QtGui import QFont
 
-BLACK = "#000000"
-BLOCK = "#1c1c1c"
-BLOCK_HOVER = "#333333"
-TEXT = "#d4d4d4"
-MUTED = "#808080"
-DISABLED = "#555555"
-WHITE = "#ffffff"
-PLAYHEAD = "#ff0000"
-WAVE = "#00d050"
+from editor.theme import Theme
 
-STYLE_SHEET = f"""
-* {{ color: {TEXT}; border: none; border-radius: 0; }}
+
+def create_style_sheet(theme: Theme) -> str:
+    return f"""
+* {{ color: {theme.text}; border: none; border-radius: 0; }}
 QMainWindow, QDialog, QMessageBox, #page, #preview, #emptyPage {{
-    background: {BLACK};
+    background: {theme.background};
 }}
-#panelTitle {{ background: {BLOCK}; padding: 5px 8px; }}
-#muted {{ color: {MUTED}; }}
-QMenuBar {{ background: {BLACK}; padding: 2px 4px; }}
-QMenuBar::item {{ background: {BLACK}; padding: 4px 9px; }}
+#panelTitle {{ background: {theme.block}; padding: 5px 8px; }}
+#muted {{ color: {theme.muted}; }}
+QMenuBar {{ background: {theme.background}; padding: 2px 4px; }}
+QMenuBar::item {{ background: {theme.background}; padding: 4px 9px; }}
 QMenuBar::item:selected, QMenu::item:selected {{
-    background: {TEXT}; color: {BLACK};
+    background: {theme.text}; color: {theme.background};
 }}
-QMenu {{ background: {BLOCK}; padding: 2px; }}
+QMenu {{ background: {theme.block}; padding: 2px; }}
 QMenu::item {{ padding: 5px 26px 5px 14px; }}
-QMenu::item:disabled {{ color: {DISABLED}; }}
-QMenu::separator {{ height: 1px; background: {BLOCK_HOVER}; margin: 3px 6px; }}
-QPushButton {{ background: {BLOCK}; padding: 0 14px; min-height: 26px; }}
-QPushButton:hover {{ background: {BLOCK_HOVER}; }}
-QPushButton:pressed {{ background: {TEXT}; color: {BLACK}; }}
-QPushButton:disabled {{ color: {DISABLED}; }}
+QMenu::item:disabled {{ color: {theme.disabled}; }}
+QMenu::separator {{ height: 1px; background: {theme.hover}; margin: 3px 6px; }}
+QPushButton {{ background: {theme.block}; padding: 0 14px; min-height: 26px; }}
+QPushButton:hover {{ background: {theme.hover}; }}
+QPushButton:pressed {{ background: {theme.text}; color: {theme.background}; }}
+QPushButton:disabled {{ color: {theme.disabled}; }}
 QPushButton[kind="transport"] {{ padding: 0; min-width: 44px; max-width: 44px; }}
-QSlider {{ min-height: 22px; background: transparent; }}
-QSlider::groove:horizontal {{ height: 2px; background: {BLOCK_HOVER}; }}
-QSlider::handle:horizontal {{
-    background: {TEXT}; width: 9px; height: 20px; margin: -9px 0;
+QPlainTextEdit, QSpinBox, QDoubleSpinBox, QComboBox {{
+    background: {theme.block}; padding: 0 6px; min-height: 26px;
+    selection-background-color: {theme.selected};
+    selection-color: {theme.selected_text};
 }}
-QSlider::handle:horizontal:hover {{ background: {WHITE}; }}
-QSlider::handle:horizontal:disabled {{ background: {BLOCK_HOVER}; }}
-QProgressBar {{ background: {BLOCK}; max-height: 14px; min-height: 14px; }}
-QProgressBar::chunk {{ background: {TEXT}; width: 8px; margin: 2px 1px; }}
-QScrollArea, #timeline {{ background: {BLACK}; }}
-QScrollBar:horizontal {{ background: {BLOCK}; height: 12px; margin: 0; }}
-QScrollBar::handle:horizontal {{ background: {MUTED}; min-width: 40px; }}
+QPlainTextEdit {{ padding: 2px; }}
+QPlainTextEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus {{
+    background: {theme.hover};
+}}
+QComboBox {{ combobox-popup: 0; }}
+QComboBox:hover {{ background: {theme.hover}; }}
+QComboBox QAbstractItemView {{
+    background: {theme.block};
+    selection-background-color: {theme.selected};
+    selection-color: {theme.selected_text};
+}}
+QScrollBar:vertical {{ background: {theme.block}; width: 12px; margin: 0; }}
+QScrollBar::handle:vertical {{ background: {theme.muted}; min-height: 30px; }}
+QSlider {{ min-height: 22px; background: transparent; }}
+QSlider::groove:horizontal {{ height: 2px; background: {theme.hover}; }}
+QSlider::handle:horizontal {{
+    background: {theme.accent}; width: 9px; height: 20px; margin: -9px 0;
+}}
+QSlider::handle:horizontal:hover {{ background: {theme.selected}; }}
+QSlider::handle:horizontal:disabled {{ background: {theme.hover}; }}
+QProgressBar {{ background: {theme.block}; max-height: 14px; min-height: 14px; }}
+QProgressBar::chunk {{ background: {theme.accent}; width: 8px; margin: 2px 1px; }}
+QScrollArea, #timeline {{ background: {theme.background}; }}
+QScrollBar:horizontal {{ background: {theme.block}; height: 12px; margin: 0; }}
+QScrollBar::handle:horizontal {{ background: {theme.muted}; min-width: 40px; }}
 QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; }}
-QScrollBar::add-page, QScrollBar::sub-page {{ background: {BLOCK}; }}
-QToolTip {{ background: {TEXT}; color: {BLACK}; padding: 3px; }}
+QScrollBar::add-page, QScrollBar::sub-page {{ background: {theme.block}; }}
+QToolTip {{ background: {theme.text}; color: {theme.background}; padding: 3px; }}
 """
 
 

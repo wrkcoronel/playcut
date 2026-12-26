@@ -30,6 +30,7 @@ analysis = Analysis(
     datas=[
         (str(PROJECT / "icones" / "programa.ico"), "icones"),
         (str(PROJECT / "LICENCAS.txt"), "."),
+        (str(PROJECT / "fontes"), "fontes"),
     ],
     excludes=["tkinter", "PIL", "numpy"],
 )

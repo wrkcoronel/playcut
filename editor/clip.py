@@ -11,6 +11,8 @@ class Media:
     height: int
     frame_rate: float
     has_audio: bool
+    is_image: bool = False
+    is_audio: bool = False
 
 
 @dataclass(frozen=True)

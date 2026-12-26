@@ -11,7 +11,7 @@ from PySide6.QtCore import (
 from PySide6.QtGui import QColor, QIcon, QPainter, QPaintEvent
 from PySide6.QtWidgets import QWidget
 
-from editor.style import BLACK
+from editor.theme import active_theme
 
 ICON_SIZE = 256
 HOLD_MILLISECONDS = 700
@@ -48,7 +48,7 @@ class Opening(QWidget):
     def paintEvent(self, _event: QPaintEvent) -> None:
         painter = QPainter(self)
         painter.setOpacity(self._opacity)
-        painter.fillRect(self.rect(), QColor(BLACK))
+        painter.fillRect(self.rect(), QColor(active_theme().background))
         icon_area = QRect(0, 0, ICON_SIZE, ICON_SIZE)
         icon_area.moveCenter(self.rect().center())
         self._icon.paint(painter, icon_area)

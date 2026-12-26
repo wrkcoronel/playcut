@@ -13,7 +13,8 @@ class EmptyPage(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         center = Qt.AlignmentFlag.AlignCenter
         message = create_label("Nenhum vídeo aberto.")
-        hint = create_label("Arraste os arquivos para cá ou clique em Abrir.", "muted")
+        hint_text = "Arraste vídeos ou imagens para cá ou clique em Abrir."
+        hint = create_label(hint_text, "muted")
         layout = QVBoxLayout(self)
         layout.setSpacing(8)
         layout.addStretch()

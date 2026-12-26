@@ -1,6 +1,6 @@
 from PySide6.QtCore import QObject, QUrl, Signal
-from PySide6.QtMultimedia import QMediaPlayer
-from PySide6.QtMultimediaWidgets import QVideoWidget
+from PySide6.QtGui import QImage
+from PySide6.QtMultimedia import QMediaPlayer, QVideoFrame, QVideoSink
 
 from editor.native_player import NativePlayerFactory
 
@@ -12,17 +12,21 @@ READY_STATUSES = (
 
 class SourcePlayer(QObject):
     failed = Signal(str)
+    picture_changed = Signal()
 
     def __init__(
         self, path: str, factory: NativePlayerFactory, parent: QObject
     ) -> None:
         super().__init__(parent)
-        self.video = QVideoWidget()
         self.is_ready = False
         self._should_play = False
         self._target_milliseconds = 0
         self._player, self._audio = factory.create()
-        self._player.setVideoOutput(self.video)
+        self._frame: QVideoFrame | None = None
+        self._picture: QImage | None = None
+        self._sink = QVideoSink(self)
+        self._sink.videoFrameChanged.connect(self._on_frame_changed)
+        self._player.setVideoSink(self._sink)
         self._player.mediaStatusChanged.connect(self._on_status_changed)
         self._player.errorOccurred.connect(self._on_error)
         self._player.setSource(QUrl.fromLocalFile(path))
@@ -34,6 +38,12 @@ class SourcePlayer(QObject):
     @property
     def has_ended(self) -> bool:
         return self._player.mediaStatus() == QMediaPlayer.MediaStatus.EndOfMedia
+
+    def picture(self) -> QImage | None:
+        if self._frame is not None:
+            self._picture = self._frame.toImage()
+            self._frame = None
+        return self._picture
 
     def go_to(self, position: float, should_play: bool) -> None:
         self._target_milliseconds = round(position * 1000)
@@ -55,6 +65,11 @@ class SourcePlayer(QObject):
         else:
             self._player.pause()
         self._player.setPosition(self._target_milliseconds)
+
+    def _on_frame_changed(self, frame: QVideoFrame) -> None:
+        if frame.isValid():
+            self._frame = frame
+            self.picture_changed.emit()
 
     def _on_status_changed(self, status: QMediaPlayer.MediaStatus) -> None:
         if not self.is_ready and status in READY_STATUSES:

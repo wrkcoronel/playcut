@@ -2,10 +2,10 @@ from collections.abc import Callable
 
 from PySide6.QtCore import QPoint, QRect, QSize, Qt
 from PySide6.QtGui import QColor, QPainter, QPaintEvent
-from PySide6.QtWidgets import QCheckBox, QLabel, QPushButton
+from PySide6.QtWidgets import QCheckBox, QDoubleSpinBox, QLabel, QPushButton
 
 from editor.icons import icon
-from editor.style import BLOCK, DISABLED, TEXT
+from editor.theme import active_theme
 
 BOX_SIZE = 15
 
@@ -33,6 +33,20 @@ def create_label(text: str, name: str = "") -> QLabel:
     return label
 
 
+def create_seconds_box(name: str, minimum: float, maximum: float) -> QDoubleSpinBox:
+    box = QDoubleSpinBox()
+    box.setRange(minimum, maximum)
+    box.setDecimals(1)
+    box.setSingleStep(0.5)
+    box.setSuffix(" s")
+    box.setAccessibleName(name)
+    box.setKeyboardTracking(False)
+    box.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
+    box.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
+    box.lineEdit().returnPressed.connect(box.clearFocus)
+    return box
+
+
 class CheckBox(QCheckBox):
     def __init__(self, text: str) -> None:
         super().__init__(text)
@@ -46,11 +60,14 @@ class CheckBox(QCheckBox):
 
     def paintEvent(self, _event: QPaintEvent) -> None:
         painter = QPainter(self)
-        color = QColor(TEXT if self.isEnabled() else DISABLED)
+        theme = active_theme()
+        is_enabled = self.isEnabled()
+        color = QColor(theme.text if is_enabled else theme.disabled)
+        mark_color = QColor(theme.accent if is_enabled else theme.disabled)
         box = QRect(0, (self.height() - BOX_SIZE) // 2, BOX_SIZE, BOX_SIZE)
-        painter.fillRect(box, QColor(BLOCK))
+        painter.fillRect(box, QColor(theme.block))
         if self.isChecked():
-            painter.fillRect(box.adjusted(4, 4, -4, -4), color)
+            painter.fillRect(box.adjusted(4, 4, -4, -4), mark_color)
         painter.setPen(color)
         text_area = self.rect().adjusted(BOX_SIZE + 9, 0, 0, 0)
         painter.drawText(text_area, Qt.AlignmentFlag.AlignVCenter, self.text())

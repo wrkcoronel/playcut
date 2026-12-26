@@ -2,10 +2,11 @@ from array import array
 from collections.abc import Callable
 
 import imageio_ffmpeg
-from PySide6.QtCore import QObject, QProcess, Signal
-from PySide6.QtGui import QImage
+from PySide6.QtCore import QObject, QProcess, QRectF, QSizeF, Qt, Signal
+from PySide6.QtGui import QColor, QImage, QPainter
 
 from editor.clip import Media
+from editor.drawing import read_image
 
 THUMBNAIL_WIDTH = 112
 THUMBNAIL_HEIGHT = 64
@@ -30,12 +31,17 @@ class MediaArt(QObject):
         if media.path in self._known_paths:
             return
         self._known_paths.add(media.path)
-        self._jobs.append(
-            (
-                _thumbnail_arguments(media),
-                lambda data: self._store_thumbnails(media.path, data),
+        if media.is_image:
+            self._thumbnails[media.path] = [_image_thumbnail(media.path)]
+            self.changed.emit()
+            return
+        if not media.is_audio:
+            self._jobs.append(
+                (
+                    _thumbnail_arguments(media),
+                    lambda data: self._store_thumbnails(media.path, data),
+                )
             )
-        )
         if media.has_audio:
             self._jobs.append(
                 (
@@ -109,6 +115,25 @@ class MediaArt(QObject):
         levels = array("h")
         levels.frombytes(data[: len(data) // 2 * 2])
         self._levels[path] = levels
+
+
+def _image_thumbnail(path: str) -> QImage:
+    image = read_image(path)
+    thumbnail = QImage(
+        THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT, QImage.Format.Format_RGB888
+    )
+    thumbnail.fill(QColor("#000000"))
+    if image.isNull():
+        return thumbnail
+    fill = Qt.AspectRatioMode.KeepAspectRatioByExpanding
+    size = QSizeF(image.size()).scaled(QSizeF(thumbnail.size()), fill)
+    area = QRectF(0, 0, size.width(), size.height())
+    area.moveCenter(QRectF(thumbnail.rect()).center())
+    painter = QPainter(thumbnail)
+    painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+    painter.drawImage(area, image)
+    painter.end()
+    return thumbnail
 
 
 def _thumbnail_count(media: Media) -> int:

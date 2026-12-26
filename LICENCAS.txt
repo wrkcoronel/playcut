@@ -7,3 +7,9 @@ Qt e PySide6 - LGPL v3 - https://www.qt.io
   Código-fonte: https://download.qt.io
 imageio-ffmpeg - BSD de 2 cláusulas - https://github.com/imageio/imageio-ffmpeg
 Python - licença PSF - https://www.python.org
+
+Fontes incluídas, do Google Fonts (https://github.com/google/fonts):
+
+Archivo Black, Della Respira, Meow Script, Pinyon Script e Tiny5 - SIL Open Font License 1.1
+Homemade Apple - Apache License 2.0
+  O texto de cada licença está em fontes/licencas.

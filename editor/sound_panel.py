@@ -2,11 +2,11 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QFrame, QSlider, QVBoxLayout
 
 from editor.clip import Clip
+from editor.language import translate
 from editor.style import create_font
 from editor.widgets import CheckBox, create_button, create_label
 
 MAXIMUM_VOLUME_PERCENT = 200
-PANEL_WIDTH = 230
 
 
 class SoundPanel(QFrame):
@@ -14,9 +14,15 @@ class SoundPanel(QFrame):
     option_changed = Signal(str, bool)
     apply_to_all_requested = Signal()
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        title: str = "Som do trecho",
+        volume_note: str = "Volume do trecho",
+        can_copy: bool = True,
+    ) -> None:
         super().__init__()
-        self.setFixedWidth(PANEL_WIDTH)
+        self._title = title
+        self._volume_note = volume_note
         self._is_new_change = True
         self._slider = QSlider(Qt.Orientation.Horizontal)
         self._slider.setRange(0, MAXIMUM_VOLUME_PERCENT)
@@ -34,6 +40,7 @@ class SoundPanel(QFrame):
         self._apply_button = create_button(
             self.apply_to_all_requested.emit, "Usar em todos"
         )
+        self._apply_button.setVisible(can_copy)
         self._build_layout()
 
     def show_clip(self, clip: Clip | None) -> None:
@@ -48,22 +55,22 @@ class SoundPanel(QFrame):
             widget.setEnabled(has_sound)
         if not has_sound:
             self._value.setText("")
-            self._note.setText(
-                "Escolha um trecho" if clip is None else "Este trecho não tem áudio"
-            )
+            is_empty = clip is None
+            note = "Escolha um trecho" if is_empty else "Este trecho não tem áudio"
+            self._note.setText(translate(note))
             return
         percent = round(clip.volume * 100)
         self._show_without_signals(clip, percent)
         self._value.setText(f"{percent}%")
         is_boosted = percent > 100
         boost_note = "Acima de 100%: só no exportado"
-        self._note.setText(boost_note if is_boosted else "Volume do trecho")
+        self._note.setText(translate(boost_note if is_boosted else self._volume_note))
 
     def _build_layout(self) -> None:
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(4)
-        layout.addWidget(create_label("Som do trecho", "panelTitle"))
+        layout.addWidget(create_label(self._title, "panelTitle"))
         layout.addSpacing(8)
         layout.addWidget(self._value)
         layout.addWidget(self._note)

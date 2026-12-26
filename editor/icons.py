@@ -1,7 +1,7 @@
 from PySide6.QtCore import QPoint, QRect, Qt
 from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap, QPolygon
 
-from editor.style import DISABLED, TEXT
+from editor.theme import active_theme
 
 ICON_SIZE = 16
 TRIANGLES = {
@@ -17,8 +17,9 @@ BARS = {
 
 
 def icon(name: str) -> QIcon:
-    result = QIcon(_draw(name, TEXT))
-    result.addPixmap(_draw(name, DISABLED), QIcon.Mode.Disabled)
+    theme = active_theme()
+    result = QIcon(_draw(name, theme.text))
+    result.addPixmap(_draw(name, theme.disabled), QIcon.Mode.Disabled)
     return result
 
 

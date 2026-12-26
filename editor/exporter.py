@@ -1,11 +1,18 @@
 import os
+import shutil
 import tempfile
 
 import imageio_ffmpeg
 from PySide6.QtCore import QObject, QProcess, Signal
+from PySide6.QtGui import QImage
 
+from editor.audio_item import AudioItem
+from editor.caption import Caption
 from editor.clip import Clip
+from editor.drawing import read_image, render_caption, render_picture
 from editor.export_command import build_arguments, build_filters
+from editor.language import translate
+from editor.output_format import output_format
 
 
 class Exporter(QObject):
@@ -21,23 +28,34 @@ class Exporter(QObject):
         self._duration = 0.0
         self._output_path = ""
         self._partial_path = ""
-        self._filters_path = ""
+        self._folder = ""
 
     @property
     def is_running(self) -> bool:
         return self._process is not None
 
-    def start(self, clips: tuple[Clip, ...], output_path: str) -> None:
+    def start(
+        self,
+        clips: tuple[Clip, ...],
+        output_path: str,
+        captions: tuple[Caption, ...] = (),
+        audios: tuple[AudioItem, ...] = (),
+    ) -> None:
         self._was_cancelled = False
         self._duration = sum(clip.duration for clip in clips)
         self._output_path = output_path
         self._partial_path = output_path + ".parcial"
-        self._filters_path = _write_temporary_file(build_filters(clips))
+        self._folder = tempfile.mkdtemp(prefix="playcut_")
+        try:
+            arguments = self._prepare(clips, captions, audios)
+        except OSError as error:
+            self._remove_temporary_files()
+            self.failed.emit(str(error))
+            return
         self._process = QProcess(self)
         self._process.readyReadStandardOutput.connect(self._read_progress)
         self._process.finished.connect(self._on_finished)
         self._process.errorOccurred.connect(self._on_process_error)
-        arguments = build_arguments(clips, self._filters_path, self._partial_path)
         self._process.start(imageio_ffmpeg.get_ffmpeg_exe(), arguments)
 
     def cancel(self) -> None:
@@ -45,6 +63,48 @@ class Exporter(QObject):
             self._was_cancelled = True
             self._process.kill()
             self._process.waitForFinished(3000)
+
+    def _prepare(
+        self,
+        clips: tuple[Clip, ...],
+        captions: tuple[Caption, ...],
+        audios: tuple[AudioItem, ...],
+    ) -> list[str]:
+        output = output_format(clips)
+        image_paths = {}
+        for clip in clips:
+            path = clip.media.path
+            if not clip.media.is_image or path in image_paths:
+                continue
+            picture = read_image(path)
+            if picture.isNull():
+                message = translate("Não consegui abrir a imagem:")
+                raise OSError(f"{message} {path}")
+            name = f"imagem{len(image_paths)}.png"
+            image_paths[path] = self._save(render_picture(picture, output), name)
+        shown = tuple(caption for caption in captions if caption.text.strip())
+        caption_paths = [
+            self._save(render_caption(caption, output), f"texto{number}.png")
+            for number, caption in enumerate(shown)
+        ]
+        heard = tuple(item.heard_until(self._duration) for item in audios)
+        filters_path = os.path.join(self._folder, "filtros.txt")
+        with open(filters_path, "w", encoding="utf-8") as file:
+            file.write(build_filters(clips, shown, heard))
+        return build_arguments(
+            clips,
+            filters_path,
+            self._partial_path,
+            image_paths,
+            caption_paths,
+            heard,
+        )
+
+    def _save(self, image: QImage, name: str) -> str:
+        path = os.path.join(self._folder, name)
+        if not image.save(path):
+            raise OSError(translate("Não consegui gravar os arquivos temporários."))
+        return path
 
     def _read_progress(self) -> None:
         report = bytes(self._process.readAllStandardOutput()).decode()
@@ -58,7 +118,7 @@ class Exporter(QObject):
     def _on_process_error(self, error: QProcess.ProcessError) -> None:
         if error == QProcess.ProcessError.FailedToStart:
             self._clean_up()
-            self.failed.emit("O ffmpeg não abriu.")
+            self.failed.emit(translate("O ffmpeg não abriu."))
 
     def _on_finished(self, exit_code: int) -> None:
         error_text = bytes(self._process.readAllStandardError()).decode(
@@ -76,7 +136,8 @@ class Exporter(QObject):
             os.replace(self._partial_path, self._output_path)
         except OSError as error:
             self._clean_up()
-            self.failed.emit(f"Não consegui salvar o arquivo: {error}")
+            message = translate("Não consegui salvar o arquivo:")
+            self.failed.emit(f"{message} {error}")
             return
         self._clean_up()
         self.finished.emit(self._output_path)
@@ -84,13 +145,9 @@ class Exporter(QObject):
     def _clean_up(self) -> None:
         self._process.deleteLater()
         self._process = None
-        for path in (self._partial_path, self._filters_path):
-            if os.path.exists(path):
-                os.remove(path)
+        self._remove_temporary_files()
 
-
-def _write_temporary_file(text: str) -> str:
-    descriptor, path = tempfile.mkstemp(suffix=".txt", prefix="editor_filtros_")
-    with os.fdopen(descriptor, "w", encoding="utf-8") as file:
-        file.write(text)
-    return path
+    def _remove_temporary_files(self) -> None:
+        shutil.rmtree(self._folder, ignore_errors=True)
+        if os.path.exists(self._partial_path):
+            os.remove(self._partial_path)
